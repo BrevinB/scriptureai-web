@@ -43,7 +43,7 @@ export default function SettingsPage() {
   } = useSettingsStore();
   const { isPro, subscriptionInfo, showUpgradePaywall } = useSubscription();
   const { restore, isLoading: isRestoring } = useManageSubscription();
-  const { setDebugFreeUserMode, syncDebugMode } = useSubscriptionStore();
+  const { setDebugFreeUserMode } = useSubscriptionStore();
 
   // PWA install state
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);

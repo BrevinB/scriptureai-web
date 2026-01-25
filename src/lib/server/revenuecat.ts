@@ -6,11 +6,7 @@
 // RevenueCat API configuration
 const REVENUECAT_API_KEY = process.env.REVENUECAT_API_KEY || '';
 const REVENUECAT_PROJECT_ID = process.env.REVENUECAT_PROJECT_ID || '';
-const REVENUECAT_API_URL_V1 = 'https://api.revenuecat.com/v1';
 const REVENUECAT_API_URL_V2 = 'https://api.revenuecat.com/v2';
-
-// Entitlement that grants Pro access (must match iOS and client)
-const PRO_ENTITLEMENT_ID = 'monthly_tokens';
 
 // Debug header name for testing free tier
 export const DEBUG_FREE_USER_HEADER = 'X-Debug-Free-User';
@@ -55,10 +51,6 @@ interface RevenueCatSubscriber {
       unsubscribe_detected_at: string | null;
     };
   };
-}
-
-interface RevenueCatResponse {
-  subscriber: RevenueCatSubscriber;
 }
 
 // Cache subscription status to reduce API calls (5 minute TTL)
