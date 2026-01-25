@@ -4,7 +4,7 @@
  * Now using REST client instead of CloudKit JS
  */
 
-import { cloudKitRestClient, type CloudKitRecord } from '../rest-client';
+import { cloudKitRestClient, type CloudKitRecord, type CloudKitFieldValue } from '../rest-client';
 import type { Chat, ChatMessage, ChatPreview, ChatCategory, Citation, ResponseMode } from '@/types/models';
 
 // Record type names in CloudKit (match SwiftData model names)
@@ -298,7 +298,7 @@ export async function updateChat(
 
   const existingRecord = existingRecords[0];
   // Only send fields we're actually updating (plus updatedAt)
-  const fields: Record<string, { value: unknown; type?: string }> = {
+  const fields: Record<string, CloudKitFieldValue> = {
     CD_updatedAt: { value: Date.now(), type: 'TIMESTAMP' },
   };
 
@@ -403,7 +403,7 @@ export async function addMessage(
 
   // Create the message record
   // Try without explicit types - let CloudKit infer from schema
-  const messageFields: Record<string, { value: unknown; type?: string }> = {
+  const messageFields: Record<string, CloudKitFieldValue> = {
     CD_id: { value: id },
     CD_role: { value: message.role },
     CD_content: { value: message.content },

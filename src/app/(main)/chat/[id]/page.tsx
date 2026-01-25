@@ -209,7 +209,7 @@ export default function ChatDetailPage() {
       setStreamedContent('');
       abortControllerRef.current = null;
     }
-  }, [inputValue, isStreaming, chatId, messages, responseMode, bibleTranslation, denomination, addMessage, generateTitle]);
+  }, [inputValue, isStreaming, chatId, chat?.id, messages, responseMode, bibleTranslation, denomination, addMessage, generateTitle]);
 
   // Retry last message
   const retryLastMessage = useCallback(() => {
