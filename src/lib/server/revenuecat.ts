@@ -30,29 +30,6 @@ export interface SubscriptionStatus {
   isInGracePeriod: boolean;
 }
 
-interface RevenueCatSubscriber {
-  entitlements: {
-    [key: string]: {
-      expires_date: string | null;
-      grace_period_expires_date: string | null;
-      product_identifier: string;
-      purchase_date: string;
-    };
-  };
-  subscriptions: {
-    [key: string]: {
-      expires_date: string | null;
-      grace_period_expires_date: string | null;
-      is_sandbox: boolean;
-      original_purchase_date: string;
-      period_type: string;
-      purchase_date: string;
-      store: string;
-      unsubscribe_detected_at: string | null;
-    };
-  };
-}
-
 // Cache subscription status to reduce API calls (5 minute TTL)
 const subscriptionCache = new Map<string, { status: SubscriptionStatus; timestamp: number }>();
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
