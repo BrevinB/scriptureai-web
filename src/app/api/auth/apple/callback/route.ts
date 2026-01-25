@@ -32,6 +32,9 @@ function generateClientSecret(): string {
   // The private key from Apple is in PKCS#8 format (starts with MIG)
   let privateKey = APPLE_CONFIG.privateKey;
 
+  // Handle escaped newlines from environment variables
+  privateKey = privateKey.replace(/\\n/g, '\n');
+
   // If it doesn't have PEM headers, add them
   if (!privateKey.includes('BEGIN')) {
     // PKCS#8 format uses "PRIVATE KEY", not "EC PRIVATE KEY"
