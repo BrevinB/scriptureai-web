@@ -126,7 +126,7 @@ export default function ChatDetailPage() {
           responseMode,
           bibleTranslation: bibleTranslation?.abbreviation || 'ESV',
           denomination,
-          chatRecordName: chat?.recordName, // For message limit checking
+          chatRecordName: chat?.id, // For message limit checking
         }),
         signal: abortControllerRef.current.signal,
       });
