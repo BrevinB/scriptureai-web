@@ -35,10 +35,12 @@ function generateClientSecret(): string {
   // Handle escaped newlines from environment variables
   privateKey = privateKey.replace(/\\n/g, '\n');
 
-  // If it doesn't have PEM headers, add them
+  // If it doesn't have PEM headers, add them with proper formatting
   if (!privateKey.includes('BEGIN')) {
-    // PKCS#8 format uses "PRIVATE KEY", not "EC PRIVATE KEY"
-    privateKey = `-----BEGIN PRIVATE KEY-----\n${privateKey}\n-----END PRIVATE KEY-----`;
+    // PEM format requires base64 content in 64-character lines
+    const base64Content = privateKey.replace(/\s/g, ''); // Remove any whitespace
+    const chunked = base64Content.match(/.{1,64}/g)?.join('\n') || base64Content;
+    privateKey = `-----BEGIN PRIVATE KEY-----\n${chunked}\n-----END PRIVATE KEY-----`;
   }
 
   console.log('Generating client secret with:', {
