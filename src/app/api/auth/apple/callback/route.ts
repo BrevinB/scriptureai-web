@@ -46,6 +46,10 @@ function generateClientSecret(): string {
     keyId: APPLE_CONFIG.keyId,
     clientId: APPLE_CONFIG.clientId,
     hasPrivateKey: !!APPLE_CONFIG.privateKey,
+    privateKeyLength: APPLE_CONFIG.privateKey?.length,
+    privateKeyStart: APPLE_CONFIG.privateKey?.substring(0, 30),
+    privateKeyHasBegin: privateKey.includes('BEGIN'),
+    privateKeyFormat: privateKey.substring(0, 50) + '...',
   });
 
   return jwt.sign(payload, privateKey, {
