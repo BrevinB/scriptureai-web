@@ -114,25 +114,33 @@ export async function getSubscriptionStatus(userId: string, request?: Request): 
 
   if (request) {
     frontendCustomerId = request.headers.get('X-RevenueCat-Customer-Id');
+    console.log('[RevenueCat] Frontend customer ID from header:', frontendCustomerId);
+    console.log('[RevenueCat] Initial userId param:', userId);
 
     // Prioritize CloudKit user IDs (start with "_") for cross-platform sync
     if (frontendCustomerId?.startsWith('_')) {
       revenueCatUserId = frontendCustomerId;
+      console.log('[RevenueCat] Using CloudKit user ID from header:', revenueCatUserId);
     } else if (frontendCustomerId && !frontendCustomerId.startsWith('$RCAnonymous')) {
       // Use non-anonymous customer IDs
       revenueCatUserId = frontendCustomerId;
+      console.log('[RevenueCat] Using non-anonymous customer ID:', revenueCatUserId);
     } else {
       // Fall back to CloudKit user record name lookup
       const cloudKitToken = request.headers.get('X-CloudKit-Token') ||
                             (request.headers.get('cookie')?.match(/ckWebAuthToken=([^;]+)/)?.[1]);
+      console.log('[RevenueCat] CloudKit token present:', !!cloudKitToken);
       if (cloudKitToken) {
         const cloudKitUserRecordName = await getCloudKitUserRecordName(cloudKitToken);
         if (cloudKitUserRecordName) {
           revenueCatUserId = cloudKitUserRecordName;
+          console.log('[RevenueCat] Using CloudKit user ID from token lookup:', revenueCatUserId);
         }
       }
     }
   }
+
+  console.log('[RevenueCat] Final user ID for lookup:', revenueCatUserId);
 
   // Check cache first (using RevenueCat user ID)
   const cached = subscriptionCache.get(revenueCatUserId);
@@ -168,9 +176,11 @@ export async function getSubscriptionStatus(userId: string, request?: Request): 
     }
 
     const data = await response.json();
+    console.log('[RevenueCat] API response for user', revenueCatUserId, ':', JSON.stringify(data, null, 2));
 
     // V2 API returns { active_entitlements: { items: [...] }, ... }
     const activeEntitlements = data.active_entitlements?.items || [];
+    console.log('[RevenueCat] Active entitlements:', activeEntitlements.length);
 
     if (activeEntitlements.length === 0) {
       subscriptionCache.set(revenueCatUserId, { status: freeStatus, timestamp: Date.now() });

@@ -28,62 +28,49 @@ function CloudKitCallbackContent() {
       cloudKitRestClient.setWebAuthToken(token);
       setMessage('Connected to iCloud! Getting user info...');
 
-      // Check if we need to update the user ID for cross-platform subscription support
-      const needsUserUpdate = localStorage.getItem('needsCloudKitUserUpdate') === 'true';
+      // Always get the CloudKit user record name for cross-platform subscription sync
+      // This ensures the user ID matches what iOS uses for RevenueCat
+      cloudKitRestClient.getCurrentUser().then(async (cloudKitUser) => {
+        if (cloudKitUser?.userRecordName) {
+          console.log('CloudKit callback - Got user record name:', cloudKitUser.userRecordName);
 
-      if (needsUserUpdate) {
-        // Get the CloudKit user record name
-        cloudKitRestClient.getCurrentUser().then(async (cloudKitUser) => {
-          if (cloudKitUser?.userRecordName) {
-            // Update stored user with CloudKit ID
-            const storedUser = localStorage.getItem('user');
-            if (storedUser) {
-              try {
-                const user = JSON.parse(storedUser);
+          // Update stored user with CloudKit ID
+          const storedUser = localStorage.getItem('user');
+          if (storedUser) {
+            try {
+              const user = JSON.parse(storedUser);
+              // Only update if the ID is different (avoid unnecessary updates)
+              if (user.id !== cloudKitUser.userRecordName) {
+                console.log('CloudKit callback - Updating user ID from', user.id, 'to', cloudKitUser.userRecordName);
                 user.id = cloudKitUser.userRecordName;
                 localStorage.setItem('user', JSON.stringify(user));
 
                 // Update the auth store so RevenueCat gets the right ID
                 useAuthStore.getState().setUser(user);
-
-                // Configure RevenueCat with the correct CloudKit user ID
-                setMessage('Syncing subscription...');
-                try {
-                  await revenueCatService.configure(cloudKitUser.userRecordName);
-                } catch {
-                  // Non-fatal - continue with redirect
-                }
-              } catch {
-                // Failed to update user - continue anyway
               }
+
+              // Configure RevenueCat with the correct CloudKit user ID
+              setMessage('Syncing subscription...');
+              try {
+                await revenueCatService.configure(cloudKitUser.userRecordName);
+                console.log('CloudKit callback - RevenueCat configured with CloudKit user ID');
+              } catch (e) {
+                console.warn('CloudKit callback - RevenueCat configure failed:', e);
+                // Non-fatal - continue with redirect
+              }
+            } catch (e) {
+              console.error('CloudKit callback - Failed to update user:', e);
+              // Failed to update user - continue anyway
             }
           }
-          localStorage.removeItem('needsCloudKitUserUpdate');
+        } else {
+          console.warn('CloudKit callback - No userRecordName in response');
+        }
 
-          setStatus('success');
-          setMessage('Successfully connected! Redirecting...');
+        localStorage.removeItem('needsCloudKitUserUpdate');
 
-          // Redirect back to the original page
-          setTimeout(() => {
-            const returnPath = localStorage.getItem('cloudkit_return_path') || '/chat';
-            localStorage.removeItem('cloudkit_return_path');
-            window.location.href = returnPath;
-          }, 1000);
-        }).catch(() => {
-          localStorage.removeItem('needsCloudKitUserUpdate');
-
-          setStatus('success');
-          setMessage('Connected! Redirecting...');
-
-          setTimeout(() => {
-            const returnPath = localStorage.getItem('cloudkit_return_path') || '/chat';
-            localStorage.removeItem('cloudkit_return_path');
-            window.location.href = returnPath;
-          }, 1000);
-        });
-      } else {
         setStatus('success');
-        setMessage('Successfully connected to iCloud! Redirecting...');
+        setMessage('Successfully connected! Redirecting...');
 
         // Redirect back to the original page
         setTimeout(() => {
@@ -91,7 +78,19 @@ function CloudKitCallbackContent() {
           localStorage.removeItem('cloudkit_return_path');
           window.location.href = returnPath;
         }, 1000);
-      }
+      }).catch((err) => {
+        console.error('CloudKit callback - getCurrentUser failed:', err);
+        localStorage.removeItem('needsCloudKitUserUpdate');
+
+        setStatus('success');
+        setMessage('Connected! Redirecting...');
+
+        setTimeout(() => {
+          const returnPath = localStorage.getItem('cloudkit_return_path') || '/chat';
+          localStorage.removeItem('cloudkit_return_path');
+          window.location.href = returnPath;
+        }, 1000);
+      });
     } else {
       // Check for error
       const error = searchParams.get('error');
