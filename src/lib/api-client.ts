@@ -115,6 +115,9 @@ export function getAuthHeaders(): HeadersInit {
 
     if (customerId) {
       headers['X-RevenueCat-Customer-Id'] = customerId;
+      console.log('[API Client] Sending X-RevenueCat-Customer-Id:', customerId);
+    } else {
+      console.log('[API Client] No customer ID found for X-RevenueCat-Customer-Id header');
     }
 
     // Add debug header if enabled (development only)
