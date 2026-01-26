@@ -12,6 +12,7 @@ frontend:
         - echo "OPENAI_API_KEY=$OPENAI_API_KEY" >> .env.production
         - echo "REVENUECAT_API_KEY=$REVENUECAT_API_KEY" >> .env.production
         - echo "REVENUECAT_PROJECT_ID=$REVENUECAT_PROJECT_ID" >> .env.production
+        - echo "NEXT_PUBLIC_REVENUECAT_WEB_API_KEY=$NEXT_PUBLIC_REVENUECAT_WEB_API_KEY" >> .env.production
         - npm run build
   artifacts:
     baseDirectory: .next
