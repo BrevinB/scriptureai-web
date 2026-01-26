@@ -144,8 +144,34 @@ class CloudKitRestClient {
     if (typeof window !== 'undefined') {
       localStorage.setItem('cloudkit_return_path', window.location.pathname);
     }
+
+    // Ensure the redirect_uri in Apple's OAuth URL points to our callback page
+    // The redirectURL from CloudKit may have redirect_uri set to just the base domain
+    // We need to ensure it includes the /auth/cloudkit-callback path
+    let finalRedirectURL = redirectURL;
+
+    try {
+      const url = new URL(redirectURL);
+      const currentRedirectUri = url.searchParams.get('redirect_uri');
+
+      if (currentRedirectUri) {
+        const redirectUri = new URL(currentRedirectUri);
+
+        // If redirect_uri doesn't include our callback path, add it
+        if (!redirectUri.pathname.includes('/auth/cloudkit-callback')) {
+          redirectUri.pathname = '/auth/cloudkit-callback';
+          url.searchParams.set('redirect_uri', redirectUri.toString());
+          finalRedirectURL = url.toString();
+          console.log('CloudKit: Updated redirect_uri to include callback path:', redirectUri.toString());
+        }
+      }
+    } catch (e) {
+      // If URL parsing fails, use the original URL
+      console.warn('CloudKit: Could not parse redirect URL, using original:', e);
+    }
+
     // Redirect to CloudKit OAuth (not popup - avoids context issues)
-    window.location.href = redirectURL;
+    window.location.href = finalRedirectURL;
   }
 
   /**

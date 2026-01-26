@@ -13,6 +13,11 @@ function CloudKitCallbackContent() {
   const [message, setMessage] = useState('Processing authentication...');
 
   useEffect(() => {
+    // Log the full URL for debugging redirect issues
+    console.log('CloudKit callback - Full URL:', window.location.href);
+    console.log('CloudKit callback - Search params:', window.location.search);
+    console.log('CloudKit callback - Hash:', window.location.hash);
+
     // CloudKit returns the web auth token in the URL hash or query params
     const ckWebAuthToken = searchParams.get('ckWebAuthToken');
 
@@ -22,6 +27,7 @@ function CloudKitCallbackContent() {
     const hashToken = hashParams.get('ckWebAuthToken');
 
     const token = ckWebAuthToken || hashToken;
+    console.log('CloudKit callback - Token found:', token ? 'yes' : 'no', '(query:', !!ckWebAuthToken, ', hash:', !!hashToken, ')');
 
     if (token) {
       // Store the token
@@ -117,7 +123,8 @@ function CloudKitCallbackContent() {
             }, 1000);
           } else {
             setStatus('error');
-            setMessage('No authentication token received');
+            setMessage('No authentication token received. Please check the CloudKit API token redirect URL configuration.');
+            console.error('CloudKit callback - No token found after retry. URL:', window.location.href);
           }
         }, 500);
       }
